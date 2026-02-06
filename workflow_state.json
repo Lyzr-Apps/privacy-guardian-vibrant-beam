@@ -1,0 +1,18 @@
+{
+  "workflow_name": "Privacy Guardian PII Scanner",
+  "created_at": "2026-02-06",
+  "agents": [
+    {
+      "node_id": "pii_scanner_agent",
+      "agent_name": "PII Scanner Agent",
+      "agent_id": "6985827149f279d47448a5a4",
+      "type": "single",
+      "status": "active"
+    }
+  ],
+  "workflow_structure": {
+    "input": "input_node",
+    "agents": ["pii_scanner_agent"],
+    "output": "output_node"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "agent_name": "PII Scanner Agent",
+  "agent_id": "6985827149f279d47448a5a4",
+  "test_message": "The product ID is ABC-123 and the order number is ORD-456",
+  "expected_purpose": "Analyzes input text for PII using multi-stage detection and returns redacted text with findings",
+  "timestamp": "2026-02-06T05:57:19.802618",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "success",
+    "result": {
+      "has_pii": false,
+      "redacted_text": "The product ID is ABC-123 and the order number is ORD-456",
+      "findings": [],
+      "confidence": "high",
+      "summary": "No PII was found in the provided text."
+    },
+    "metadata": {
+      "agent_name": "PII Scanner Agent",
+      "timestamp": "2023-11-29T09:30:00Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"has_pii\": false,\n    \"redacted_text\": \"The product ID is ABC-123 and the order number is ORD-456\",\n    \"findings\": [],\n    \"confidence\": \"high\",\n    \"summary\": \"No PII was found in the provided text.\"\n  },\n  \"metadata\": {\n    \"agent_name\": \"PII Scanner Agent\",\n    \"timestamp\": \"2023-11-29T09:30:00Z\"\n  }\n}"
+}

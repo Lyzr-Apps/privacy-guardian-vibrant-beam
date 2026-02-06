@@ -1,0 +1,54 @@
+{
+  "agent_name": "PII Scanner Agent",
+  "agent_id": "6985827149f279d47448a5a4",
+  "agent_purpose": "PII detection and redaction with multi-stage analysis",
+  "description": "Response schema for PII Scanner Agent that detects and redacts personally identifiable information from text input",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "has_pii": "boolean",
+      "redacted_text": "string",
+      "findings": [
+        "any"
+      ],
+      "confidence": "string",
+      "summary": "string"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "has_pii": false,
+      "redacted_text": "The product ID is ABC-123 and the order number is ORD-456",
+      "findings": [],
+      "confidence": "high",
+      "summary": "No PII was found in the provided text."
+    },
+    "metadata": {
+      "agent_name": "PII Scanner Agent",
+      "timestamp": "2023-11-29T09:30:00Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-06T05:57:19.803115",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "has_pii": false,
+      "redacted_text": "The product ID is ABC-123 and the order number is ORD-456",
+      "findings": [],
+      "confidence": "high",
+      "summary": "No PII was found in the provided text."
+    },
+    "metadata": {
+      "agent_name": "PII Scanner Agent",
+      "timestamp": "2023-11-29T09:30:00Z"
+    }
+  },
+  "test_passed": true
+}
