@@ -12,7 +12,6 @@ import { callAIAgent } from '@/lib/aiAgent'
 import { copyToClipboard } from '@/lib/clipboard'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import {
   FaShieldAlt,
   FaCopy,
@@ -22,9 +21,9 @@ import {
   FaHistory,
   FaScan,
   FaTrash,
-  FaDownload
+  FaDownload,
+  FaSpinner
 } from 'react-icons/fa'
-import { Loader2 } from 'lucide-react'
 
 // Agent Configuration
 const PII_SCANNER_AGENT_ID = '6985827149f279d47448a5a4'
@@ -259,7 +258,7 @@ export default function Home() {
                   >
                     {scanning ? (
                       <>
-                        <Loader2 className="animate-spin w-4 h-4" />
+                        <FaSpinner className="animate-spin w-4 h-4" />
                         Analyzing text for sensitive data...
                       </>
                     ) : (
