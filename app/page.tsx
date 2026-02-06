@@ -9,9 +9,6 @@
 
 import { useState, useEffect } from 'react'
 import { callAIAgent } from '@/lib/aiAgent'
-import { copyToClipboard } from '@/lib/clipboard'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   FaShieldAlt,
   FaCopy,
@@ -122,8 +119,20 @@ export default function Home() {
   const handleCopy = async () => {
     if (!scanResult?.redacted_text) return
 
-    const success = await copyToClipboard(scanResult.redacted_text)
-    if (success) {
+    try {
+      await navigator.clipboard.writeText(scanResult.redacted_text)
+      setCopySuccess(true)
+      setTimeout(() => setCopySuccess(false), 2000)
+    } catch {
+      // Fallback for clipboard
+      const textArea = document.createElement('textarea')
+      textArea.value = scanResult.redacted_text
+      textArea.style.position = 'fixed'
+      textArea.style.opacity = '0'
+      document.body.appendChild(textArea)
+      textArea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textArea)
       setCopySuccess(true)
       setTimeout(() => setCopySuccess(false), 2000)
     }
@@ -231,17 +240,17 @@ export default function Home() {
         {activeTab === 'scanner' && (
           <div className="space-y-6">
             {/* Input Card */}
-            <Card className="bg-[#16162a] border-gray-700">
-              <CardHeader>
-                <CardTitle className="text-xl text-white">Scan Text for PII</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+              <div className="p-6 pb-4">
+                <h2 className="text-xl font-semibold text-white">Scan Text for PII</h2>
+              </div>
+              <div className="p-6 pt-0 space-y-4">
                 <div className="relative">
                   <textarea
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     placeholder="Paste text to scan for PII..."
-                    className="w-full min-h-[200px] p-4 bg-[#1a1a2e] border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-transparent resize-y"
+                    className="w-full min-h-[200px] p-4 bg-[#1a1a2e] border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-transparent resize-y font-mono text-sm"
                     disabled={scanning}
                   />
                   <div className="absolute bottom-2 right-2 text-sm text-gray-400">
@@ -251,10 +260,10 @@ export default function Home() {
 
                 {/* Action Buttons */}
                 <div className="flex gap-3">
-                  <Button
+                  <button
                     onClick={handleScan}
                     disabled={!inputText.trim() || scanning}
-                    className="bg-green-500 hover:bg-green-600 text-white flex items-center gap-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium bg-green-500 hover:bg-green-600 text-white transition-colors disabled:opacity-50 disabled:pointer-events-none"
                   >
                     {scanning ? (
                       <>
@@ -263,49 +272,48 @@ export default function Home() {
                       </>
                     ) : (
                       <>
-                        <FaScan />
+                        <FaScan className="w-4 h-4" />
                         Scan for PII
                       </>
                     )}
-                  </Button>
+                  </button>
 
-                  <Button
+                  <button
                     onClick={handleNewScan}
-                    variant="outline"
                     disabled={scanning}
-                    className="border-gray-600 text-gray-300 hover:bg-gray-800"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium border border-gray-600 text-gray-300 hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:pointer-events-none"
                   >
-                    <FaTrash className="mr-2" />
+                    <FaTrash className="w-4 h-4" />
                     Clear
-                  </Button>
+                  </button>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Error Message */}
             {error && (
-              <Card className="bg-red-900/20 border-red-500">
-                <CardContent className="py-4">
+              <div className="bg-red-900/20 border-2 border-red-500 rounded-lg shadow-sm">
+                <div className="p-4">
                   <div className="flex items-center gap-2 text-red-400">
-                    <FaExclamationTriangle />
+                    <FaExclamationTriangle className="w-5 h-5" />
                     <span>{error}</span>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )}
 
             {/* Results Section */}
             {scanResult && (
               <div className="space-y-6">
                 {/* Status Banner */}
-                <Card className={`border-2 ${
+                <div className={`border-2 rounded-lg shadow-sm ${
                   scanResult.has_pii
                     ? scanResult.findings.length > 3
                       ? 'bg-red-900/20 border-red-500'
                       : 'bg-amber-900/20 border-amber-500'
                     : 'bg-green-900/20 border-green-500'
                 }`}>
-                  <CardContent className="py-4">
+                  <div className="p-4">
                     <div className="flex items-center gap-3">
                       {scanResult.has_pii ? (
                         <FaExclamationTriangle className={`text-2xl ${
@@ -329,16 +337,16 @@ export default function Home() {
                         <p className="text-gray-300 text-sm">{scanResult.summary}</p>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
 
                 {/* Findings Grid */}
                 {scanResult.has_pii && scanResult.findings.length > 0 && (
-                  <Card className="bg-[#16162a] border-gray-700">
-                    <CardHeader>
-                      <CardTitle className="text-lg text-white">Detected PII Types</CardTitle>
-                    </CardHeader>
-                    <CardContent>
+                  <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+                    <div className="p-6 pb-4">
+                      <h2 className="text-lg font-semibold text-white">Detected PII Types</h2>
+                    </div>
+                    <div className="p-6 pt-0">
                       <div className="flex flex-wrap gap-2">
                         {Object.entries(groupedFindings).map(([type, count]) => (
                           <span
@@ -349,72 +357,71 @@ export default function Home() {
                           </span>
                         ))}
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 )}
 
                 {/* Comparison Panel */}
                 <div className="grid md:grid-cols-2 gap-4">
                   {/* Original Text */}
-                  <Card className="bg-[#16162a] border-gray-700">
-                    <CardHeader>
-                      <CardTitle className="text-lg text-gray-400">Original Text</CardTitle>
-                    </CardHeader>
-                    <CardContent>
+                  <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+                    <div className="p-6 pb-4">
+                      <h2 className="text-lg font-semibold text-gray-400">Original Text</h2>
+                    </div>
+                    <div className="p-6 pt-0">
                       <div className="p-4 bg-[#1a1a2e] rounded-lg border border-gray-600 min-h-[150px] max-h-[400px] overflow-y-auto">
-                        <p className="text-gray-300 whitespace-pre-wrap break-words">
+                        <p className="text-gray-300 whitespace-pre-wrap break-words font-mono text-sm">
                           {inputText}
                         </p>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
 
                   {/* Redacted Text */}
-                  <Card className="bg-[#16162a] border-green-500 border-2">
-                    <CardHeader>
-                      <CardTitle className="text-lg text-green-400">Redacted Text</CardTitle>
-                    </CardHeader>
-                    <CardContent>
+                  <div className="bg-[#16162a] border-2 border-green-500 rounded-lg shadow-sm">
+                    <div className="p-6 pb-4">
+                      <h2 className="text-lg font-semibold text-green-400">Redacted Text</h2>
+                    </div>
+                    <div className="p-6 pt-0">
                       <div className="p-4 bg-[#1a1a2e] rounded-lg border border-green-500 min-h-[150px] max-h-[400px] overflow-y-auto">
-                        <p className="text-white whitespace-pre-wrap break-words">
+                        <p className="text-white whitespace-pre-wrap break-words font-mono text-sm">
                           {scanResult.redacted_text}
                         </p>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Copy and Actions */}
                 <div className="flex gap-3">
-                  <Button
+                  <button
                     onClick={handleCopy}
-                    className="bg-green-500 hover:bg-green-600 text-white flex items-center gap-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium bg-green-500 hover:bg-green-600 text-white transition-colors"
                   >
                     {copySuccess ? (
                       <>
-                        <FaCheck />
+                        <FaCheck className="w-4 h-4" />
                         Copied!
                       </>
                     ) : (
                       <>
-                        <FaCopy />
+                        <FaCopy className="w-4 h-4" />
                         Copy Redacted Text
                       </>
                     )}
-                  </Button>
+                  </button>
 
-                  <Button
+                  <button
                     onClick={handleNewScan}
-                    variant="outline"
-                    className="border-gray-600 text-gray-300 hover:bg-gray-800"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium border border-gray-600 text-gray-300 hover:bg-gray-800 transition-colors"
                   >
                     New Scan
-                  </Button>
+                  </button>
                 </div>
 
                 {/* Confidence Indicator */}
-                <Card className="bg-[#16162a] border-gray-700">
-                  <CardContent className="py-3">
+                <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+                  <div className="p-3">
                     <div className="flex items-center gap-2 text-sm">
                       <span className="text-gray-400">Confidence Level:</span>
                       <span className={`font-medium ${
@@ -427,8 +434,8 @@ export default function Home() {
                         {scanResult.confidence.toUpperCase()}
                       </span>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -439,8 +446,8 @@ export default function Home() {
           <div className="space-y-6">
             {/* Filter Bar */}
             {scanHistory.length > 0 && (
-              <Card className="bg-[#16162a] border-gray-700">
-                <CardContent className="py-4">
+              <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+                <div className="p-4">
                   <div className="flex flex-wrap gap-4 items-center justify-between">
                     <div className="flex items-center gap-3">
                       <label className="text-gray-400 text-sm">Filter by PII Type:</label>
@@ -457,32 +464,30 @@ export default function Home() {
                     </div>
 
                     <div className="flex gap-2">
-                      <Button
+                      <button
                         onClick={exportHistoryToCSV}
-                        variant="outline"
-                        className="border-gray-600 text-gray-300 hover:bg-gray-800 flex items-center gap-2"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium border border-gray-600 text-gray-300 hover:bg-gray-800 transition-colors"
                       >
-                        <FaDownload />
+                        <FaDownload className="w-4 h-4" />
                         Export CSV
-                      </Button>
-                      <Button
+                      </button>
+                      <button
                         onClick={handleClearHistory}
-                        variant="outline"
-                        className="border-red-600 text-red-400 hover:bg-red-900/20 flex items-center gap-2"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium border border-red-600 text-red-400 hover:bg-red-900/20 transition-colors"
                       >
-                        <FaTrash />
+                        <FaTrash className="w-4 h-4" />
                         Clear History
-                      </Button>
+                      </button>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )}
 
             {/* History Table or Empty State */}
             {filteredHistory.length === 0 ? (
-              <Card className="bg-[#16162a] border-gray-700">
-                <CardContent className="py-16 text-center">
+              <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+                <div className="py-16 text-center p-6">
                   <FaHistory className="text-6xl text-gray-600 mx-auto mb-4" />
                   <h3 className="text-2xl font-bold text-gray-400 mb-2">
                     {scanHistory.length === 0 ? 'No scans yet' : 'No matching scans found'}
@@ -493,18 +498,18 @@ export default function Home() {
                       : 'Try adjusting your filter or clear it to see all scans.'}
                   </p>
                   {scanHistory.length === 0 && (
-                    <Button
+                    <button
                       onClick={() => setActiveTab('scanner')}
-                      className="bg-green-500 hover:bg-green-600 text-white"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium bg-green-500 hover:bg-green-600 text-white transition-colors"
                     >
                       Go to Scanner
-                    </Button>
+                    </button>
                   )}
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             ) : (
-              <Card className="bg-[#16162a] border-gray-700">
-                <CardContent className="p-0">
+              <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+                <div className="p-0">
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead className="bg-[#1a1a2e] border-b border-gray-700">
@@ -564,43 +569,43 @@ export default function Home() {
                       </tbody>
                     </table>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )}
 
             {/* History Stats */}
             {scanHistory.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card className="bg-[#16162a] border-gray-700">
-                  <CardContent className="py-4">
+                <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+                  <div className="p-4">
                     <div className="text-center">
                       <div className="text-3xl font-bold text-white">{scanHistory.length}</div>
                       <div className="text-sm text-gray-400">Total Scans</div>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
 
-                <Card className="bg-[#16162a] border-gray-700">
-                  <CardContent className="py-4">
+                <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+                  <div className="p-4">
                     <div className="text-center">
                       <div className="text-3xl font-bold text-amber-400">
                         {scanHistory.filter(s => s.result.has_pii).length}
                       </div>
                       <div className="text-sm text-gray-400">With PII Detected</div>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
 
-                <Card className="bg-[#16162a] border-gray-700">
-                  <CardContent className="py-4">
+                <div className="bg-[#16162a] border border-gray-700 rounded-lg shadow-sm">
+                  <div className="p-4">
                     <div className="text-center">
                       <div className="text-3xl font-bold text-green-400">
                         {scanHistory.filter(s => !s.result.has_pii).length}
                       </div>
                       <div className="text-sm text-gray-400">Clean (No PII)</div>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               </div>
             )}
           </div>
